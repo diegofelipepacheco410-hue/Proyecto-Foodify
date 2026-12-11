@@ -1,0 +1,1892 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Foodify",
+    "version": "1.0.0",
+    "description": "API del sistema de pedidos Foodify (PHP + MySQL).\n\n**Autenticación:** inicia sesión en `/iniciar_sesion.php`, copia el campo `token` y pulsa **Authorize** para pegarlo.\n\n**Formato de error:** `{ \"estado\": \"error\", \"codigo\": 401, \"mensaje\": \"...\" }` con el mismo código en el estado HTTP.\n\n**Cuentas de prueba:** admin@foodify.com / admin123, cocina@foodify.com / cocina123, caja@foodify.com / caja123."
+  },
+  "servers": [
+    {
+      "url": "http://localhost/foodify/backend",
+      "description": "XAMPP local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Autenticación"
+    },
+    {
+      "name": "Productos"
+    },
+    {
+      "name": "Pedidos del cliente"
+    },
+    {
+      "name": "Cocina"
+    },
+    {
+      "name": "Caja"
+    },
+    {
+      "name": "Administración"
+    },
+    {
+      "name": "Opiniones"
+    }
+  ],
+  "paths": {
+    "/iniciar_sesion.php": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Valida correo y contraseña y devuelve un **token JWT** (HS256, dura 2 horas). Úsalo en las demás peticiones con la cabecera `Authorization: Bearer <token>`.\n\n**Acceso:** Público (no requiere token)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "correo",
+                  "contrasena"
+                ],
+                "properties": {
+                  "correo": {
+                    "type": "string",
+                    "example": "admin@foodify.com"
+                  },
+                  "contrasena": {
+                    "type": "string",
+                    "example": "admin123"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "correo",
+                  "contrasena"
+                ],
+                "properties": {
+                  "correo": {
+                    "type": "string",
+                    "example": "admin@foodify.com"
+                  },
+                  "contrasena": {
+                    "type": "string",
+                    "example": "admin123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/registrar_usuario.php": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registrar cliente",
+        "description": "Crea un usuario con rol `cliente` (la contraseña se guarda encriptada) y devuelve un token JWT para que quede con la sesión iniciada.\n\n**Acceso:** Público (no requiere token)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "correo",
+                  "contrasena"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "correo": {
+                    "type": "string",
+                    "example": "juan@correo.com"
+                  },
+                  "contrasena": {
+                    "type": "string",
+                    "description": "Mínimo 6 caracteres",
+                    "example": "secreta123"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "correo",
+                  "contrasena"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "correo": {
+                    "type": "string",
+                    "example": "juan@correo.com"
+                  },
+                  "contrasena": {
+                    "type": "string",
+                    "description": "Mínimo 6 caracteres",
+                    "example": "secreta123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_productos.php": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar productos visibles",
+        "description": "Menú público. No requiere token.\n\n**Acceso:** Público (no requiere token)",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/actualizar_producto.php": {
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Actualizar producto",
+        "description": "**admin**: cambia precio, stock y visibilidad. **cocina**: solo puede cambiar el stock (el precio y la visibilidad se conservan).\n\n**Acceso:** Roles permitidos: admin, cocina",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "precio",
+                  "stock",
+                  "visible"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "precio": {
+                    "type": "number",
+                    "example": 24900.0
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "example": 15
+                  },
+                  "visible": {
+                    "type": "integer",
+                    "description": "1 = visible, 0 = oculto",
+                    "example": 1
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "precio",
+                  "stock",
+                  "visible"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "precio": {
+                    "type": "number",
+                    "example": 24900.0
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "example": 15
+                  },
+                  "visible": {
+                    "type": "integer",
+                    "description": "1 = visible, 0 = oculto",
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/crear_pedido.php": {
+      "post": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Crear pedido",
+        "description": "Crea un pedido para el cliente autenticado (el dueño sale del token).\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "total",
+                  "tipo_servicio"
+                ],
+                "properties": {
+                  "total": {
+                    "type": "number",
+                    "example": 49800.0
+                  },
+                  "tipo_servicio": {
+                    "type": "string",
+                    "enum": [
+                      "Domicilio",
+                      "Comer en el Establecimiento",
+                      "Para Llevar"
+                    ],
+                    "example": "Domicilio"
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "description": "Obligatoria si es Domicilio",
+                    "example": "Calle 45 #12-34"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "total",
+                  "tipo_servicio"
+                ],
+                "properties": {
+                  "total": {
+                    "type": "number",
+                    "example": 49800.0
+                  },
+                  "tipo_servicio": {
+                    "type": "string",
+                    "enum": [
+                      "Domicilio",
+                      "Comer en el Establecimiento",
+                      "Para Llevar"
+                    ],
+                    "example": "Domicilio"
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "description": "Obligatoria si es Domicilio",
+                    "example": "Calle 45 #12-34"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/crear_envio.php": {
+      "post": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Registrar envío (domicilio)",
+        "description": "Crea el envío de un pedido de tipo Domicilio que pertenezca al usuario.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "direccion"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "example": "Calle 45 #12-34"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "direccion"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "direccion": {
+                    "type": "string",
+                    "example": "Calle 45 #12-34"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/registrar_pago.php": {
+      "post": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Registrar pago",
+        "description": "Registra el método de pago de un pedido del usuario. PSE y Tarjeta quedan `Pagado`; efectivo/caja quedan `Pendiente`.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "metodo_pago"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "metodo_pago": {
+                    "type": "string",
+                    "enum": [
+                      "PSE",
+                      "Tarjeta de Crédito",
+                      "Pagar en Efectivo",
+                      "Pagar en Caja"
+                    ],
+                    "example": "PSE"
+                  },
+                  "banco": {
+                    "type": "string",
+                    "description": "Solo PSE",
+                    "example": "Bancolombia"
+                  },
+                  "nombre_titular": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "documento": {
+                    "type": "string",
+                    "description": "Solo PSE",
+                    "example": "1020304050"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "metodo_pago"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "metodo_pago": {
+                    "type": "string",
+                    "enum": [
+                      "PSE",
+                      "Tarjeta de Crédito",
+                      "Pagar en Efectivo",
+                      "Pagar en Caja"
+                    ],
+                    "example": "PSE"
+                  },
+                  "banco": {
+                    "type": "string",
+                    "description": "Solo PSE",
+                    "example": "Bancolombia"
+                  },
+                  "nombre_titular": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "documento": {
+                    "type": "string",
+                    "description": "Solo PSE",
+                    "example": "1020304050"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/registrar_detalle.php": {
+      "post": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Registrar producto del pedido",
+        "description": "Agrega un producto a un pedido del usuario. El precio se toma de la base de datos.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "id_producto",
+                  "cantidad"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "id_producto": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "cantidad": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "id_producto",
+                  "cantidad"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "id_producto": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "cantidad": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/descontar_stock.php": {
+      "post": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Descontar stock",
+        "description": "Resta unidades al inventario de un producto.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_producto",
+                  "cantidad"
+                ],
+                "properties": {
+                  "id_producto": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "cantidad": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_producto",
+                  "cantidad"
+                ],
+                "properties": {
+                  "id_producto": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "cantidad": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_mis_pedidos.php": {
+      "get": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Mis pedidos",
+        "description": "Pedidos del cliente autenticado con el estado de su envío.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_seguimiento.php": {
+      "get": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Seguimiento de un envío",
+        "description": "Estado del envío de un pedido del cliente.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_pedido",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_recibo.php": {
+      "get": {
+        "tags": [
+          "Pedidos del cliente"
+        ],
+        "summary": "Recibo del cliente",
+        "description": "Recibo completo de un pedido que pertenezca al usuario.\n\n**Acceso:** Roles permitidos: cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_pedido",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_pedidos_cocina.php": {
+      "get": {
+        "tags": [
+          "Cocina"
+        ],
+        "summary": "Pedidos para cocina",
+        "description": "Todos los pedidos con sus productos.\n\n**Acceso:** Roles permitidos: admin, cocina",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/actualizar_estado_pedido.php": {
+      "post": {
+        "tags": [
+          "Cocina"
+        ],
+        "summary": "Cambiar estado de un pedido",
+        "description": "Por ejemplo, despachar un pedido.\n\n**Acceso:** Roles permitidos: admin, cocina",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "estado"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "En Cola",
+                      "En Preparacion",
+                      "Despachado",
+                      "Cancelado"
+                    ],
+                    "example": "Despachado"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido",
+                  "estado"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "En Cola",
+                      "En Preparacion",
+                      "Despachado",
+                      "Cancelado"
+                    ],
+                    "example": "Despachado"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_pagos_caja.php": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Cobros pendientes",
+        "description": "Pedidos cuyo pago está `Pendiente`.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_pagos_dia.php": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Libro diario",
+        "description": "Pedidos de hoy que aún no tienen cierre de caja.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/actualizar_estado_pago.php": {
+      "post": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Confirmar pago recibido",
+        "description": "Marca el pago del pedido como `Pagado`.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pedido"
+                ],
+                "properties": {
+                  "id_pedido": {
+                    "type": "integer",
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/cerrar_caja.php": {
+      "post": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Cerrar caja",
+        "description": "Cierra los pedidos de hoy. El total y la cantidad los calcula el servidor y el auditor es el usuario del token.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_cierres_caja.php": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Historial de cierres",
+        "description": "Cierres de caja anteriores.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_recibo_caja.php": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "Recibo para caja",
+        "description": "Recibo de cualquier pedido.\n\n**Acceso:** Roles permitidos: admin, caja",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_pedido",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_envios.php": {
+      "get": {
+        "tags": [
+          "Administración"
+        ],
+        "summary": "Listar envíos",
+        "description": "Todos los envíos con el nombre del cliente.\n\n**Acceso:** Roles permitidos: admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/actualizar_estado_envio.php": {
+      "post": {
+        "tags": [
+          "Administración"
+        ],
+        "summary": "Cambiar estado de un envío",
+        "description": "Si el estado es `Entregado` se guarda la fecha de entrega.\n\n**Acceso:** Roles permitidos: admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_envio",
+                  "estado"
+                ],
+                "properties": {
+                  "id_envio": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "Pendiente",
+                      "En camino",
+                      "Entregado",
+                      "Cancelado"
+                    ],
+                    "example": "En camino"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_envio",
+                  "estado"
+                ],
+                "properties": {
+                  "id_envio": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "Pendiente",
+                      "En camino",
+                      "Entregado",
+                      "Cancelado"
+                    ],
+                    "example": "En camino"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/registrar_opinion.php": {
+      "post": {
+        "tags": [
+          "Opiniones"
+        ],
+        "summary": "Enviar opinión",
+        "description": "Cualquier usuario con sesión iniciada. El autor sale del token.\n\n**Acceso:** Cualquier usuario con sesión iniciada",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "correo",
+                  "mensaje"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "correo": {
+                    "type": "string",
+                    "example": "juan@correo.com"
+                  },
+                  "mensaje": {
+                    "type": "string",
+                    "example": "Muy buena atención"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "correo",
+                  "mensaje"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "example": "Juan Pérez"
+                  },
+                  "correo": {
+                    "type": "string",
+                    "example": "juan@correo.com"
+                  },
+                  "mensaje": {
+                    "type": "string",
+                    "example": "Muy buena atención"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/obtener_opiniones.php": {
+      "get": {
+        "tags": [
+          "Opiniones"
+        ],
+        "summary": "Buzón de opiniones",
+        "description": "Lista las opiniones de los clientes.\n\n**Acceso:** Roles permitidos: admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "example": "ok"
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "example": "error"
+          },
+          "codigo": {
+            "type": "integer",
+            "example": 400
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        }
+      },
+      "Sesion": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "example": "ok"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "tipo_token": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expira_en": {
+            "type": "integer",
+            "example": 7200
+          },
+          "usuario": {
+            "type": "object",
+            "properties": {
+              "id_usuario": {
+                "type": "integer"
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "correo": {
+                "type": "string"
+              },
+              "rol": {
+                "type": "string",
+                "enum": [
+                  "cliente",
+                  "admin",
+                  "cocina",
+                  "caja"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Datos faltantes o inválidos",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 400,
+              "mensaje": "Datos faltantes o inválidos"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Sin token, token inválido o expirado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 401,
+              "mensaje": "Sin token, token inválido o expirado"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "El rol del usuario no tiene permiso",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 403,
+              "mensaje": "El rol del usuario no tiene permiso"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Recurso no encontrado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 404,
+              "mensaje": "Recurso no encontrado"
+            }
+          }
+        }
+      },
+      "E405": {
+        "description": "Método HTTP no permitido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 405,
+              "mensaje": "Método HTTP no permitido"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Conflicto (ya existe o stock insuficiente)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 409,
+              "mensaje": "Conflicto (ya existe o stock insuficiente)"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Error interno del servidor",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "estado": "error",
+              "codigo": 500,
+              "mensaje": "Error interno del servidor"
+            }
+          }
+        }
+      }
+    }
+  }
+}
